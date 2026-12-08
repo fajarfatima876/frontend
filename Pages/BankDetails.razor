@@ -1,0 +1,39 @@
+﻿@page "/bank-details"
+@inject AuthService Auth
+@inject BankService Banks
+
+<PageTitle>Bank Details - J.P Trading</PageTitle>
+
+<h2 class="section-title text-center mb-4">Bank Details</h2>
+
+@if (!Auth.IsLoggedIn)
+{
+    <div class="text-center">
+        <p class="text-muted">Please login to see our bank account details.</p>
+        <a href="login" class="btn btn-purple">Login</a>
+    </div>
+}
+else
+{
+    <div class="alert alert-danger">
+        Send your payment only to the account(s) below. Write your <strong>Order number</strong>
+        (for example #1001) as the payment reference, then wait for the status to change to
+        <strong>Payment Confirmed</strong>.
+    </div>
+
+    <div class="row">
+        @foreach (var b in Banks.GetAll())
+        {
+            <div class="col-md-6 mb-4">
+                <div class="card auth-card shadow-sm p-4">
+                    <h5>@b.BankName</h5>
+                    <table class="table table-borderless mb-0">
+                        <tr><th>Account title</th><td>@b.AccountTitle</td></tr>
+                        <tr><th>Account number</th><td>@b.AccountNumber</td></tr>
+                        <tr><th>IBAN</th><td>@b.Iban</td></tr>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,42 @@
+﻿@page "/notifications"
+@inject AuthService Auth
+@inject NotificationService Notes
+
+<PageTitle>Notifications - J.P Trading</PageTitle>
+
+<h2 class="section-title text-center mb-4">Notifications</h2>
+
+@if (!Auth.IsLoggedIn)
+{
+    <div class="text-center">
+        <p class="text-muted">Please login to see your notifications.</p>
+        <a href="login" class="btn btn-purple">Login</a>
+    </div>
+}
+else
+{
+    var list = Notes.GetForUser(Auth.CurrentUser!.Id);
+
+    @if (!list.Any())
+    {
+        <p class="text-center text-muted">No notifications yet.</p>
+    }
+    else
+    {
+        <div class="text-end mb-3">
+            <button class="btn btn-outline-danger btn-sm" @onclick="MarkRead">Mark all as read</button>
+        </div>
+
+        @foreach (var n in list)
+        {
+            <div class="card note-item shadow-sm p-3 mb-2 @(n.IsRead ? "" : "unread")">
+                <div>@n.Message</div>
+                <small class="text-muted">@n.CreatedAt.ToString("dd MMM yyyy, HH:mm")</small>
+            </div>
+        }
+    }
+}
+
+@code {
+    private void MarkRead() => Notes.MarkAllRead(Auth.CurrentUser!.Id);
+}

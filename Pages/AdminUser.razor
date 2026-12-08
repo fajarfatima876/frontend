@@ -1,0 +1,75 @@
+﻿@inject AuthService Auth
+
+<div class="card shadow-sm p-3">
+    <div class="row g-2 mb-3">
+        <div class="col-md-6">
+            <input class="form-control" placeholder="Search by name or email..."
+                   @bind="search" @bind:event="oninput" />
+        </div>
+        <div class="col-md-6 text-md-end">
+            <span class="text-muted">
+                @Auth.GetBuyers().Count buyer(s) &middot;
+                @Auth.GetBuyers().Count(u => !u.IsActive) blocked
+            </span>
+        </div>
+    </div>
+
+    @if (!Filtered.Any())
+    {
+        <p class="text-muted mb-0">No buyers found.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>WhatsApp</th>
+                        <th>Country</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Filtered)
+                    {
+                        <tr>
+                            <td>@u.FullName</td>
+                            <td>@u.Email</td>
+                            <td>@u.Phone</td>
+                            <td>@u.Country</td>
+                            <td>
+                                @if (u.IsActive)
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Blocked</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <button class="btn btn-outline-danger btn-sm" @onclick="() => Toggle(u)">
+                                    @(u.IsActive ? "Block" : "Unblock")
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    private string search = "";
+
+    private IEnumerable<AppUser> Filtered => Auth.GetBuyers()
+        .Where(u => string.IsNullOrWhiteSpace(search)
+                 || u.FullName.Contains(search, StringComparison.OrdinalIgnoreCase)
+                 || u.Email.Contains(search, StringComparison.OrdinalIgnoreCase));
+
+    private void Toggle(AppUser u) => Auth.SetActive(u.Id, !u.IsActive);
+}

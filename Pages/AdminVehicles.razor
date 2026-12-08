@@ -1,0 +1,152 @@
+﻿@inject VehicleService Vehicles
+
+<div class="card shadow-sm p-3 mb-4">
+    <h5 class="mb-3">@(editingId is null ? "Add a vehicle" : "Edit vehicle #" + editingId)</h5>
+    <div class="row g-2">
+        <div class="col-md-3">
+            <input class="form-control" placeholder="Make (e.g. Toyota)" @bind="make" />
+        </div>
+        <div class="col-md-3">
+            <input class="form-control" placeholder="Model (e.g. Corolla)" @bind="model" />
+        </div>
+        <div class="col-md-2">
+            <input type="number" class="form-control" placeholder="Year" @bind="year" />
+        </div>
+        <div class="col-md-2">
+            <input type="number" class="form-control" placeholder="Mileage (km)" @bind="mileage" />
+        </div>
+        <div class="col-md-2">
+            <input class="form-control" placeholder="Grade (e.g. 4.5)" @bind="grade" />
+        </div>
+        <div class="col-md-4">
+            <input type="number" class="form-control" placeholder="Price in JPY" @bind="priceJpy" />
+        </div>
+        <div class="col-md-4">
+            <select class="form-select" @bind="type">
+                <option value="Car">Car</option>
+                <option value="Truck">Truck</option>
+            </select>
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+            <button class="btn btn-purple flex-grow-1" @onclick="Save">
+                @(editingId is null ? "Add Vehicle" : "Save Changes")
+            </button>
+            @if (editingId is not null)
+            {
+                <button class="btn btn-outline-danger" @onclick="CancelEdit">Cancel</button>
+            }
+        </div>
+    </div>
+    @if (error is not null)
+    {
+        <div class="alert alert-danger py-2 mt-3 mb-0">@error</div>
+    }
+</div>
+
+<div class="card shadow-sm p-3">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Vehicle</th>
+                    <th>Type</th>
+                    <th>Mileage</th>
+                    <th>Grade</th>
+                    <th>Price (JPY)</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Vehicles.GetAll())
+                {
+                    <tr class="@(editingId == v.Id ? "table-danger" : "")">
+                        <td>@v.Id</td>
+                        <td>@v.Year @v.Make @v.Model</td>
+                        <td>@v.Type</td>
+                        <td>@v.Mileage.ToString("N0") km</td>
+                        <td>@v.AuctionGrade</td>
+                        <td>¥@v.PriceJpy.ToString("N0")</td>
+                        <td class="text-end text-nowrap">
+                            <button class="btn btn-outline-secondary btn-sm me-1" @onclick="() => StartEdit(v)">Edit</button>
+                            <button class="btn btn-outline-danger btn-sm" @onclick="() => Remove(v.Id)">Delete</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    private int? editingId;
+    private string make = "";
+    private string model = "";
+    private int year = DateTime.Now.Year;
+    private int mileage;
+    private string grade = "";
+    private decimal priceJpy;
+    private string type = "Car";
+    private string? error;
+
+    private void StartEdit(Vehicle v)
+    {
+        editingId = v.Id;
+        make = v.Make;
+        model = v.Model;
+        year = v.Year;
+        mileage = v.Mileage;
+        grade = v.AuctionGrade;
+        priceJpy = v.PriceJpy;
+        type = v.Type;
+        error = null;
+    }
+
+    private void CancelEdit() => ClearForm();
+
+    private void Remove(int id)
+    {
+        Vehicles.Delete(id);
+        if (editingId == id) ClearForm();
+    }
+
+    private void Save()
+    {
+        if (string.IsNullOrWhiteSpace(make) || string.IsNullOrWhiteSpace(model) || priceJpy <= 0)
+        {
+            error = "Make, model and a price greater than 0 are required.";
+            return;
+        }
+
+        var vehicle = new Vehicle
+        {
+            Make = make.Trim(),
+            Model = model.Trim(),
+            Year = year,
+            Mileage = mileage,
+            AuctionGrade = grade.Trim(),
+            PriceJpy = priceJpy,
+            Type = type
+        };
+
+        if (editingId is null)
+        {
+            Vehicles.Add(vehicle);
+        }
+        else
+        {
+            vehicle.Id = editingId.Value;
+            Vehicles.Update(vehicle);
+        }
+
+        ClearForm();
+    }
+
+    private void ClearForm()
+    {
+        editingId = null;
+        make = ""; model = ""; mileage = 0; grade = ""; priceJpy = 0; type = "Car";
+        year = DateTime.Now.Year;
+        error = null;
+    }
+}

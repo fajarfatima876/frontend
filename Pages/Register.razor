@@ -1,0 +1,134 @@
+﻿@page "/register"
+@using System.ComponentModel.DataAnnotations
+@inject AuthService Auth
+@inject NavigationManager Nav
+
+<PageTitle>Register - J.P Trading</PageTitle>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card auth-card shadow-sm p-4">
+            <h3 class="section-title text-center mb-4">Create Account</h3>
+
+            <EditForm Model="model" OnValidSubmit="DoRegister">
+                <DataAnnotationsValidator />
+
+                <div class="mb-3">
+                    <label class="form-label">Full name</label>
+                    <InputText class="form-control" @bind-Value="model.FullName" />
+                    <ValidationMessage For="() => model.FullName" class="text-danger" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <InputText class="form-control" @bind-Value="model.Email" placeholder="you@example.com" />
+                    <ValidationMessage For="() => model.Email" class="text-danger" />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">WhatsApp number</label>
+                        <InputText class="form-control" @bind-Value="model.Phone" placeholder="+92 300 1234567" />
+                        <ValidationMessage For="() => model.Phone" class="text-danger" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Country</label>
+                        <InputSelect class="form-select" @bind-Value="model.Country">
+                            <option value="">Select country</option>
+                            <option>Pakistan</option>
+                            <option>United Arab Emirates</option>
+                            <option>Saudi Arabia</option>
+                            <option>India</option>
+                            <option>Bangladesh</option>
+                            <option>Sri Lanka</option>
+                            <option>Kenya</option>
+                            <option>Tanzania</option>
+                            <option>South Africa</option>
+                            <option>United Kingdom</option>
+                            <option>Canada</option>
+                            <option>Australia</option>
+                            <option>New Zealand</option>
+                            <option>Other</option>
+                        </InputSelect>
+                        <ValidationMessage For="() => model.Country" class="text-danger" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Password</label>
+                        <InputText type="password" class="form-control" @bind-Value="model.Password" />
+                        <ValidationMessage For="() => model.Password" class="text-danger" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Confirm password</label>
+                        <InputText type="password" class="form-control" @bind-Value="model.ConfirmPassword" />
+                        <ValidationMessage For="() => model.ConfirmPassword" class="text-danger" />
+                    </div>
+                </div>
+
+                @if (error is not null)
+                {
+                    <div class="alert alert-danger py-2">@error</div>
+                }
+
+                <button type="submit" class="btn btn-purple w-100">Register</button>
+            </EditForm>
+
+            <p class="text-center mt-3 mb-0">
+                Already have an account? <a href="login" class="auth-link">Login</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+@code {
+    private RegisterModel model = new();
+    private string? error;
+
+    private void DoRegister()
+    {
+        var user = new AppUser
+        {
+            FullName = model.FullName,
+            Email = model.Email,
+            Phone = model.Phone,
+            Country = model.Country,
+            Password = model.Password
+        };
+
+        if (Auth.Register(user))
+        {
+            Nav.NavigateTo("vehicles");
+        }
+        else
+        {
+            error = "An account with this email already exists.";
+        }
+    }
+
+    public class RegisterModel
+    {
+        [Required(ErrorMessage = "Full name is required.")]
+        public string FullName { get; set; } = "";
+
+        [Required(ErrorMessage = "Email is required.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email.")]
+        public string Email { get; set; } = "";
+
+        [Required(ErrorMessage = "WhatsApp number is required.")]
+        [Phone(ErrorMessage = "Enter a valid phone number.")]
+        public string Phone { get; set; } = "";
+
+        [Required(ErrorMessage = "Please select your country.")]
+        public string Country { get; set; } = "";
+
+        [Required(ErrorMessage = "Password is required.")]
+        [MinLength(6, ErrorMessage = "Password must be at least 6 characters.")]
+        public string Password { get; set; } = "";
+
+        [Required(ErrorMessage = "Please confirm your password.")]
+        [Compare(nameof(Password), ErrorMessage = "Passwords do not match.")]
+        public string ConfirmPassword { get; set; } = "";
+    }
+}

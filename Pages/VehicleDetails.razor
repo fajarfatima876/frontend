@@ -1,0 +1,87 @@
+﻿@page "/vehicles/{Id:int}"
+@inject VehicleService Service
+@inject AuthService Auth
+@inject OrderService Orders
+@inject NavigationManager Nav
+
+<PageTitle>Vehicle Details - J-P Trading</PageTitle>
+
+<a href="vehicles" class="btn btn-outline-secondary mb-3">&larr; Back to Vehicles</a>
+
+@if (vehicle is null)
+{
+    <p class="text-muted">Vehicle not found.</p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="vehicle-img rounded" style="height:300px; font-size:120px;">
+                @(vehicle.Type == "Car" ? "🚗" : "🚚")
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-4">
+            <h2>@vehicle.Year @vehicle.Make @vehicle.Model</h2>
+            <span class="badge bg-purple fs-6 mb-3">Auction Grade @vehicle.AuctionGrade</span>
+
+            <table class="table">
+                <tr><th>Make</th><td>@vehicle.Make</td></tr>
+                <tr><th>Model</th><td>@vehicle.Model</td></tr>
+                <tr><th>Year</th><td>@vehicle.Year</td></tr>
+                <tr><th>Mileage</th><td>@vehicle.Mileage.ToString("N0") km</td></tr>
+                <tr><th>Type</th><td>@vehicle.Type</td></tr>
+                <tr><th>Price (JPY)</th><td>¥@vehicle.PriceJpy.ToString("N0")</td></tr>
+            </table>
+
+            <div class="card p-3 shadow-sm">
+                <h5>Price Converter</h5>
+                <select class="form-select mb-2" @bind="currency">
+                    <option value="PKR">Price in PKR</option>
+                    <option value="JPY">Price in JPY</option>
+                    <option value="USD">Price in USD</option>
+                    <option value="AED">Price in AED</option>
+                    <option value="SAR">Price in SAR</option>
+                    <option value="INR">Price in INR</option>
+                    <option value="BDT">Price in BDT</option>
+                    <option value="CNY">Price in CNY</option>
+                    <option value="EUR">Price in EUR</option>
+                    <option value="GBP">Price in GBP</option>
+                    <option value="CAD">Price in CAD</option>
+                    <option value="AUD">Price in AUD</option>
+                    <option value="KES">Price in KES</option>
+                    <option value="ZAR">Price in ZAR</option>
+                </select>
+                <h3 class="price">@CurrencyRates.FromJpy(vehicle.PriceJpy, currency)</h3>
+                <small class="text-muted">Demo rate, shipping aur duty not included.</small>
+            </div>
+            @if (Auth.IsLoggedIn)
+            {
+                <button class="btn btn-purple w-100 mt-3" @onclick="RequestPurchase">Request Purchase</button>
+            }
+            else
+            {
+                <a href="login" class="btn btn-outline-danger w-100 mt-3">Login to request this vehicle</a>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private Vehicle? vehicle;
+    private string currency = "PKR";
+
+    protected override void OnParametersSet()
+
+    {
+        vehicle = Service.GetById(Id);
+    }
+    private void RequestPurchase()
+    {
+        if (vehicle is null || Auth.CurrentUser is null) return;
+        Orders.CreateOrder(Auth.CurrentUser, vehicle);
+        Nav.NavigateTo("my-orders");
+    }
+}

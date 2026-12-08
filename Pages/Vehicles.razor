@@ -1,0 +1,155 @@
+﻿@page "/vehicles"
+@inject VehicleService Service
+
+<PageTitle>Vehicles - J-P Trading</PageTitle>
+
+<h2 class="mb-3">Imported Cars & Trucks</h2>
+
+<div class="row g-2 mb-4">
+    <div class="col-md-5">
+        <input class="form-control" placeholder="Search by make or model.."
+               @bind="search" @bind:event="oninput" />
+    </div>
+    <div class="col-md-3">
+        <select class="form-select" @bind="typeFilter">
+            <option value="">All Types</option>
+            <option value="Car">Cars</option>
+            <option value="Truck">Trucks</option>
+            <option value="Car">Used Cars</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <select class="form-select" @bind="currency">
+            <option value="PKR">Price in PKR</option>
+            <option value="JPY">Price in JPY</option>
+            <option value="USD">Price in USD</option>
+            <option value="AED">Price in AED</option>
+            <option value="SAR">Price in SAR</option>
+            <option value="QAR">Price in QAR</option>
+            <option value="KWD">Price in KWD</option>
+            <option value="OMR">Price in OMR</option>
+            <option value="BHD">Price in BHD</option>
+            <option value="INR">Price in INR</option>
+            <option value="BDT">Price in BDT</option>
+            <option value="LKR">Price in LKR</option>
+            <option value="NPR">Price in NPR</option>
+            <option value="AFN">Price in AFN</option>
+            <option value="CNY">Price in CNY</option>
+            <option value="KRW">Price in KRW</option>
+            <option value="SGD">Price in SGD</option>
+            <option value="MYR">Price in MYR</option>
+            <option value="THB">Price in THB</option>
+            <option value="IDR">Price in IDR</option>
+            <option value="TRY">Price in TRY</option>
+            <option value="EUR">Price in EUR</option>
+            <option value="GBP">Price in GBP</option>
+            <option value="CHF">Price in CHF</option>
+            <option value="SEK">Price in SEK</option>
+            <option value="NOK">Price in NOK</option>
+            <option value="DKK">Price in DKK</option>
+            <option value="PLN">Price in PLN</option>
+            <option value="RUB">Price in RUB</option>
+            <option value="EGP">Price in EGP</option>
+            <option value="ZAR">Price in ZAR</option>
+            <option value="NGN">Price in NGN</option>
+            <option value="KES">Price in KES</option>
+            <option value="TZS">Price in TZS</option>
+            <option value="UGX">Price in UGX</option>
+            <option value="CAD">Price in CAD</option>
+            <option value="MXN">Price in MXN</option>
+            <option value="BRL">Price in BRL</option>
+            <option value="AUD">Price in AUD</option>
+            <option value="NZD">Price in NZD</option>
+        </select>
+    </div>
+</div>
+
+<div class="row">
+    @foreach (var v in Filtered)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card vehicle-card h-100 shadow-sm">
+                <div class="vehicle-img">@(v.Type == "Car" ? "🚗" : "🚚")</div>
+                <div class="card-body">
+                    <h5 class="card-title">@v.Year @v.Make @v.Model</h5>
+                    <p class="text-muted mb-2">
+                        @v.Mileage.ToString("N0") km &middot; Grade
+                        <span class="badge bg-purple">@v.AuctionGrade</span>
+                    </p>
+                    <h5 class="price">@FormatPrice(v.PriceJpy)</h5>
+                    <small class="text-muted">Original: ¥@v.PriceJpy.ToString("N0")</small>
+                </div>
+                <div class="card-footer bg-white border-0 pb-3">
+                    <a class="btn btn-purple w-100" href="vehicles/@v.Id">View Details</a>
+                </div>
+            </div>
+        </div>
+    }
+    @if (!Filtered.Any())
+    {
+        <p class="text-muted">no vehicle found</p>
+    }
+</div>
+
+@code {
+    private string search = "";
+    private string typeFilter = "";
+    private string currency = "PKR";
+
+    // Har currency: Symbol aur "1 USD = kitni units" (demo rates, asli live nahi)
+    private static readonly Dictionary<string, (string Symbol, decimal PerUsd)> Rates = new()
+    {
+        ["USD"] = ("$", 1m),
+        ["PKR"] = ("Rs", 280m),
+        ["JPY"] = ("¥", 150m),
+        ["AED"] = ("AED", 3.67m),
+        ["SAR"] = ("SAR", 3.75m),
+        ["QAR"] = ("QAR", 3.64m),
+        ["KWD"] = ("KWD", 0.31m),
+        ["OMR"] = ("OMR", 0.385m),
+        ["BHD"] = ("BHD", 0.376m),
+        ["INR"] = ("₹", 83m),
+        ["BDT"] = ("৳", 110m),
+        ["LKR"] = ("LKR", 300m),
+        ["NPR"] = ("NPR", 133m),
+        ["AFN"] = ("؋", 70m),
+        ["CNY"] = ("CN¥", 7.2m),
+        ["KRW"] = ("₩", 1330m),
+        ["SGD"] = ("S$", 1.35m),
+        ["MYR"] = ("RM", 4.7m),
+        ["THB"] = ("฿", 36m),
+        ["IDR"] = ("Rp", 15800m),
+        ["TRY"] = ("₺", 32m),
+        ["EUR"] = ("€", 0.92m),
+        ["GBP"] = ("£", 0.79m),
+        ["CHF"] = ("CHF", 0.88m),
+        ["SEK"] = ("kr", 10.5m),
+        ["NOK"] = ("kr", 10.7m),
+        ["DKK"] = ("kr", 6.9m),
+        ["PLN"] = ("zł", 4m),
+        ["RUB"] = ("₽", 92m),
+        ["EGP"] = ("E£", 31m),
+        ["ZAR"] = ("R", 18.5m),
+        ["NGN"] = ("₦", 1500m),
+        ["KES"] = ("KSh", 130m),
+        ["TZS"] = ("TSh", 2600m),
+        ["UGX"] = ("USh", 3800m),
+        ["CAD"] = ("C$", 1.36m),
+        ["MXN"] = ("MX$", 17m),
+        ["BRL"] = ("R$", 5m),
+        ["AUD"] = ("A$", 1.52m),
+        ["NZD"] = ("NZ$", 1.65m),
+    };
+
+    private IEnumerable<Vehicle> Filtered => Service.GetAll()
+        .Where(v => string.IsNullOrWhiteSpace(search)
+                 || $"{v.Make} {v.Model}".Contains(search, StringComparison.OrdinalIgnoreCase))
+        .Where(v => typeFilter == "" || v.Type == typeFilter);
+
+    private string FormatPrice(decimal jpy)
+    {
+        var usd = jpy / Rates["JPY"].PerUsd;     // pehle Yen se Dollar
+        var r = Rates[currency];                 // chuni hui currency ka rate
+        return $"{r.Symbol} {(usd * r.PerUsd).ToString("N0")}";
+    }
+}

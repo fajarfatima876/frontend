@@ -1,0 +1,98 @@
+﻿@page "/reviews"
+@inject AuthService Auth
+@inject ReviewService ReviewsSvc
+
+<PageTitle>Reviews - J.P Trading</PageTitle>
+
+<h2 class="section-title text-center mb-4">Customer Reviews</h2>
+
+@{
+    var all = ReviewsSvc.GetAll();
+}
+
+<div class="text-center mb-4">
+    <div class="stat-number">@ReviewsSvc.Average().ToString("0.0")</div>
+    <div class="stars">@Stars((int)Math.Round(ReviewsSvc.Average()))</div>
+    <small class="text-muted">Based on @all.Count review(s)</small>
+</div>
+
+@if (Auth.IsLoggedIn)
+{
+    <div class="card auth-card shadow-sm p-4 mb-4">
+        <h5 class="mb-3">Write a review</h5>
+
+        <div class="mb-3">
+            <label class="form-label">Rating</label>
+            <select class="form-select" @bind="rating">
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Good</option>
+                <option value="3">3 - Average</option>
+                <option value="2">2 - Poor</option>
+                <option value="1">1 - Very poor</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Your review</label>
+            <textarea class="form-control" rows="3" @bind="comment"
+                      placeholder="Tell us about your experience..."></textarea>
+        </div>
+
+        @if (message is not null)
+        {
+            <div class="alert @(isError ? "alert-danger" : "alert-success") py-2">@message</div>
+        }
+
+        <button class="btn btn-purple" @onclick="Submit">Submit Review</button>
+    </div>
+}
+else
+{
+    <div class="alert alert-danger text-center">
+        Please <a href="login" class="auth-link">login</a> to write a review.
+    </div>
+}
+
+@if (!all.Any())
+{
+    <p class="text-center text-muted">No reviews yet. Be the first!</p>
+}
+
+@foreach (var r in all)
+{
+    <div class="card note-item shadow-sm p-3 mb-2">
+        <div class="d-flex justify-content-between">
+            <strong>@r.UserName</strong>
+            <span class="stars">@Stars(r.Rating)</span>
+        </div>
+        <div class="mt-1">@r.Comment</div>
+        <small class="text-muted">@r.CreatedAt.ToString("dd MMM yyyy")</small>
+    </div>
+}
+
+@code {
+    private int rating = 5;
+    private string comment = "";
+    private string? message;
+    private bool isError;
+
+    private static string Stars(int n) => new string('★', n) + new string('☆', 5 - n);
+
+    private void Submit()
+    {
+        if (Auth.CurrentUser is null) return;
+
+        if (string.IsNullOrWhiteSpace(comment))
+        {
+            message = "Please write a short review.";
+            isError = true;
+            return;
+        }
+
+        ReviewsSvc.Add(Auth.CurrentUser, rating, comment);
+        comment = "";
+        rating = 5;
+        message = "Thank you! Your review has been added.";
+        isError = false;
+    }
+}

@@ -1,0 +1,146 @@
+﻿@page "/"
+@inject VehicleService Service
+
+<PageTitle>J-P Trading - Buy Japanese Cars & Trucks</PageTitle>
+
+
+@* ===== 1. Hero ===== *@
+<div class="hero text-center">
+    <div class="hero-top">
+        <div class="jp-flag"></div>
+        <h1 class="display-4 fw-bold mb-0">J-P Trading</h1>
+    </div>
+    <p class="lead mb-4">
+        Buy quality used Japanese cars and trucks.<br />
+        Understand the auction sheet, see prices in your currency, and track your order.
+    </p>
+    <a href="vehicles" class="btn btn-purple btn-lg me-2">Browse Vehicles</a>
+    <a href="auction-sheet" class="btn btn-outline-danger btn-lg">Translate Auction Sheet</a>
+</div>
+
+@* ===== 2. Features ===== *@
+<h3 class="text-center section-title mt-5 mb-4">Everything You Need to Buy with Confidence</h3>
+<div class="row text-center mb-5">
+    <div class="col-md-4 mb-4">
+        <div class="card feature-card h-100 shadow-sm p-4">
+            <div class="feature-icon">🚗</div>
+            <h5>Browse Japanese Vehicles</h5>
+            <p class="text-muted mb-0">Search and filter cars and trucks by make, model, year and price.</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card feature-card h-100 shadow-sm p-4">
+            <div class="feature-icon">📄</div>
+            <h5>Auction Sheet Translation</h5>
+            <p class="text-muted mb-0">Upload a Japanese auction sheet and get grades and remarks explained in plain English.</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card feature-card h-100 shadow-sm p-4">
+            <div class="feature-icon">💱</div>
+            <h5>Currency Converter</h5>
+            <p class="text-muted mb-0">See any vehicle price in the currency of your country.</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card feature-card h-100 shadow-sm p-4">
+            <div class="feature-icon">🛒</div>
+            <h5>Purchase Request</h5>
+            <p class="text-muted mb-0">Pick a vehicle and send a request. We buy it for you at the Japanese auction.</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card feature-card h-100 shadow-sm p-4">
+            <div class="feature-icon">🚢</div>
+            <h5>Order Tracking</h5>
+            <p class="text-muted mb-0">Follow your vehicle from auction win, shipping and customs to delivery.</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card feature-card h-100 shadow-sm p-4">
+            <div class="feature-icon">🔔</div>
+            <h5>Status Notifications</h5>
+            <p class="text-muted mb-0">Get WhatsApp and email updates whenever your order status changes.</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card feature-card h-100 shadow-sm p-4">
+            <div class="feature-icon">📱</div>
+            <h5>Install as an App</h5>
+            <p class="text-muted mb-0">Add J.P Trading to your phone home screen. Works even on a weak connection.</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card feature-card h-100 shadow-sm p-4">
+            <div class="feature-icon">👤</div>
+            <h5>Buyer Accounts</h5>
+            <p class="text-muted mb-0">Sign up to manage your requests, orders and messages in one place.</p>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card feature-card h-100 shadow-sm p-4">
+            <div class="feature-icon">🛠️</div>
+            <h5>Admin Dashboard</h5>
+            <p class="text-muted mb-0">Our team manages listings, purchase requests and shipment updates.</p>
+        </div>
+    </div>
+</div>
+
+@* ===== 3. Featured vehicles ===== *@
+<h3 class="text-center section-title mb-4">Featured Vehicles</h3>
+<div class="row">
+    @foreach (var v in Service.GetAll().Take(3))
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card vehicle-card h-100 shadow-sm">
+                <div class="vehicle-img">@(v.Type == "Car" ? "🚗" : "🚚")</div>
+                <div class="card-body">
+                    <h5 class="card-title">@v.Year @v.Make @v.Model</h5>
+                    <p class="text-muted mb-2">
+                        @v.Mileage.ToString("N0") km &middot; Grade
+                        <span class="badge bg-purple">@v.AuctionGrade</span>
+                    </p>
+                    <h5 class="price">@CurrencyRates.FromJpy(v.PriceJpy, "USD")</h5>
+                    <small class="text-muted">Original: ¥@v.PriceJpy.ToString("N0")</small>
+                </div>
+                <div class="card-footer bg-white border-0 pb-3">
+                    <a class="btn btn-purple w-100" href="vehicles/@v.Id">View Details</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+<div class="text-center mb-5">
+    <a href="vehicles" class="btn btn-outline-danger">View all vehicles &rarr;</a>
+</div>
+
+@* ===== 4. How it works ===== *@
+<h3 class="text-center section-title mb-4">How It Works</h3>
+<div class="row text-center mb-5">
+    <div class="col-md-3 mb-3">
+        <div class="step-circle">1</div>
+        <h6 class="mt-2">Choose a vehicle</h6>
+        <small class="text-muted">By make, model, year and budget</small>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="step-circle">2</div>
+        <h6 class="mt-2">Understand the sheet</h6>
+        <small class="text-muted">Read the translated auction sheet</small>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="step-circle">3</div>
+        <h6 class="mt-2">Send a request</h6>
+        <small class="text-muted">We buy it for you in Japan</small>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="step-circle">4</div>
+        <h6 class="mt-2">Track to delivery</h6>
+        <small class="text-muted">Updates at every stage</small>
+    </div>
+</div>
+
+@* ===== 5. Call to action ===== *@
+<div class="cta text-center">
+    <h4 class="mb-3">Ready to find your next vehicle?</h4>
+    <a href="vehicles" class="btn btn-purple btn-lg">Get Started</a>
+</div>

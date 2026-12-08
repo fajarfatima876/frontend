@@ -1,0 +1,95 @@
+﻿@page "/inquiries"
+@inject AuthService Auth
+@inject InquiryService InquirySvc
+
+<PageTitle>Contact Admin - J.P Trading</PageTitle>
+
+<h2 class="section-title text-center mb-4">Contact Admin</h2>
+
+@if (!Auth.IsLoggedIn)
+{
+    <div class="text-center">
+        <p class="text-muted">Please login to send a message.</p>
+        <a href="login" class="btn btn-purple">Login</a>
+    </div>
+}
+else
+{
+    <div class="card auth-card shadow-sm p-4 mb-4">
+        <h5 class="mb-3">Send a new inquiry</h5>
+
+        <div class="mb-3">
+            <label class="form-label">Subject</label>
+            <input class="form-control" @bind="subject" placeholder="e.g. Question about Order #1001" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Message</label>
+            <textarea class="form-control" rows="3" @bind="message"></textarea>
+        </div>
+
+        @if (info is not null)
+        {
+            <div class="alert @(isError ? "alert-danger" : "alert-success") py-2">@info</div>
+        }
+
+        <button class="btn btn-purple" @onclick="Send">Send</button>
+    </div>
+
+    var list = InquirySvc.GetForUser(Auth.CurrentUser!.Id);
+
+    <h5 class="mb-3">My inquiries</h5>
+
+    @if (!list.Any())
+    {
+        <p class="text-muted">You have not sent any inquiries yet.</p>
+    }
+
+    @foreach (var i in list)
+    {
+        <div class="card note-item shadow-sm p-3 mb-3 @(i.Reply is null ? "unread" : "")">
+            <div class="d-flex justify-content-between">
+                <strong>@i.Subject</strong>
+                <small class="text-muted">@i.CreatedAt.ToString("dd MMM yyyy, HH:mm")</small>
+            </div>
+            <div class="mt-1">@i.Message</div>
+
+            @if (i.Reply is null)
+            {
+                <span class="badge bg-secondary mt-2 align-self-start">Waiting for reply</span>
+            }
+            else
+            {
+                <div class="reply-box mt-2">
+                    <strong>Admin reply:</strong> @i.Reply
+                    <div><small class="text-muted">@i.RepliedAt?.ToString("dd MMM yyyy, HH:mm")</small></div>
+                </div>
+            }
+        </div>
+    }
+}
+
+@code {
+    private string subject = "";
+    private string message = "";
+    private string? info;
+    private bool isError;
+
+    private void Send()
+    {
+        if (Auth.CurrentUser is null) return;
+
+        if (string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(message))
+        {
+            info = "Please fill in both subject and message.";
+            isError = true;
+            return;
+        }
+
+        InquirySvc.Send(Auth.CurrentUser, subject, message);
+        subject = "";
+        message = "";
+        info = "Your message has been sent to the admin.";
+        isError = false;
+    }
+}
